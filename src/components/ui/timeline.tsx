@@ -1,16 +1,26 @@
+"use client";
+
 import { cn } from "@/lib/utils";
 import React from "react";
 import { motion, Variants } from "motion/react";
-
-interface TimelineProps extends React.ComponentProps<"div"> {
-  children: React.ReactNode;
-}
+import {
+  Timeline as TimelineRoot,
+  TimelineItem as TimelineItemRoot,
+  TimelineMarker,
+  TimelineConnector,
+  TimelineTitle,
+  TimelineTime,
+  TimelineDescription,
+  type TimelineStatus,
+} from "@ui-sdk/react/timeline";
 
 const timelineContainerVariants: Variants = {
   hidden: { opacity: 0, filter: "blur(100px)" },
   visible: {
     opacity: 1,
     filter: "blur(0px)",
+    // Drop the filter when done: any filter (even blur(0)) blocks backdrop-blur inside.
+    transitionEnd: { filter: "none" },
     transition: {
       duration: 0.5,
       delayChildren: 0.1,
@@ -54,57 +64,13 @@ const dotVariants: Variants = {
   },
 };
 
-function Timeline({ children }: TimelineProps) {
-  return (
-    <motion.div
-      className="relative"
-      data-slot="timeline"
-      variants={timelineContainerVariants}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.5 }}
-    >
-      <div className="relative">
-        {React.Children.map(children, (child, index) => {
-          if (
-            React.isValidElement(child) &&
-            (child.type as any)?.displayName === "TimelineItem"
-          ) {
-            return (
-              <motion.div
-                key={index}
-                className="flex items-center relative pb-4"
-                variants={timelineItemRowVariants}
-              >
-                <div className="absolute top-1 left-0 h-full w-3 flex flex-col items-center">
-                  {/* Animated Dot and line */}
-                  <motion.div
-                    className="h-3 w-3 border-2 border-primary bg-secondary shadow-[0px_0px_2px_rgba(0,0,0,0.56),0px_0px_6px_rgba(44,44,44,0.61)] rounded-full z-10"
-                    variants={dotVariants}
-                  />
-                  <motion.div
-                    className="w-1 bg-primary rounded-full shadow-[0px_0px_1px_rgba(0,0,0,0.56),0px_0px_3px_rgba(44,44,44,0.61)] my-1 flex-grow"
-                    style={{ originY: 0 }}
-                    variants={lineSegmentVariants}
-                  />
-                </div>
-                <div className="ml-6 w-full">{child}</div>
-              </motion.div>
-            );
-          }
-
-          return child;
-        })}
-      </div>
-    </motion.div>
-  );
-}
-
 const timelineItemContentVariants: Variants = {
   hidden: { opacity: 0, x: -30, filter: "blur(20px)" }, // Start to the left and faded out
   visible: {
     opacity: 1,
     filter: "blur(0px)",
+    // Drop the filter when done: any filter (even blur(0)) blocks backdrop-blur inside.
+    transitionEnd: { filter: "none" },
     x: 0,
     transition: {
       type: "spring",
@@ -115,22 +81,96 @@ const timelineItemContentVariants: Variants = {
   },
 };
 
-function TimelineItem({ children, className }: React.ComponentProps<"div">) {
+interface TimelineProps {
+  children: React.ReactNode;
+  className?: string;
+  /** Accessible name for the list of events, e.g. "Experience". */
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
+}
+
+/**
+ * Vertical timeline built on the UI SDK Timeline (role="list", roving focus,
+ * arrow keys between events). The root is rendered as a motion element so the
+ * whole list blurs/fades in when scrolled into view and staggers its items.
+ */
+function Timeline({ children, className, ...aria }: TimelineProps) {
   return (
-    <motion.div
-      className={cn("w-full", className)}
-      data-slot="timeline-item"
-      variants={timelineItemContentVariants}
-      whileHover={{
-        y: -8, // Move up by 8 pixels on hover
-        transition: { type: "spring", stiffness: 100, damping: 10 }, // Smooth spring animation for hover
-      }}
+    <TimelineRoot
+      {...aria}
+      className={cn("relative", className)}
+      render={
+        <motion.div
+          variants={timelineContainerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.5 }}
+        />
+      }
     >
       {children}
-    </motion.div>
+    </TimelineRoot>
+  );
+}
+
+interface TimelineItemProps {
+  children?: React.ReactNode;
+  /** Applied to the content box (right of the marker), as before. */
+  className?: string;
+  /** Optional SDK item value, for a timeline controller's focus(). */
+  value?: string;
+  /** Optional SDK status; "current" sets aria-current="step". */
+  status?: TimelineStatus;
+}
+
+/**
+ * One event: the SDK item (role="listitem", focusable) rendered as the
+ * animated row, with the SDK marker (dot) and connector (line) on the left and
+ * the content on the right.
+ */
+function TimelineItem({ children, className, value, status }: TimelineItemProps) {
+  return (
+    <TimelineItemRoot
+      value={value}
+      status={status}
+      className="group/item flex items-center relative pb-4 rounded-xl focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      render={<motion.div variants={timelineItemRowVariants} />}
+    >
+      <div className="absolute top-1 left-0 h-full w-3 flex flex-col items-center">
+        {/* Animated dot and line (both aria-hidden by the SDK) */}
+        <TimelineMarker
+          className="h-3 w-3 border-2 border-primary bg-secondary shadow-[0px_0px_2px_rgba(0,0,0,0.56),0px_0px_6px_rgba(44,44,44,0.61)] rounded-full z-10 transition-shadow duration-300 group-hover/item:ring-4 group-hover/item:ring-secondary/15"
+          render={<motion.div variants={dotVariants} />}
+        />
+        <TimelineConnector
+          className="w-1 bg-primary rounded-full shadow-[0px_0px_1px_rgba(0,0,0,0.56),0px_0px_3px_rgba(44,44,44,0.61)] my-1 flex-grow"
+          render={
+            <motion.div style={{ originY: 0 }} variants={lineSegmentVariants} />
+          }
+        />
+      </div>
+      <div className="ml-6 w-full">
+        <motion.div
+          className={cn("w-full", className)}
+          data-timeline-content=""
+          variants={timelineItemContentVariants}
+        >
+          {children}
+        </motion.div>
+      </div>
+    </TimelineItemRoot>
   );
 }
 
 TimelineItem.displayName = "TimelineItem";
 
-export { Timeline, TimelineItem };
+export {
+  Timeline,
+  TimelineItem,
+  // Re-exported SDK parts so consumers can name/describe each event
+  // (e.g. <TimelineTitle render={<h4 />}>), which feeds aria-labelledby /
+  // aria-describedby on the focusable item.
+  TimelineTitle,
+  TimelineTime,
+  TimelineDescription,
+};

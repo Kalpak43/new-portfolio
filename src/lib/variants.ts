@@ -5,6 +5,8 @@ export const blurFadeIn: Variants = {
   visible: {
     opacity: 1,
     filter: "blur(0px)",
+    // Drop the filter when done: any filter (even blur(0)) blocks backdrop-blur inside.
+    transitionEnd: { filter: "none" },
     transition: {
       type: "ease-in",
     },

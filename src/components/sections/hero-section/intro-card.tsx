@@ -93,7 +93,7 @@ function IntroCard() {
           whileInView="visible"
           viewport={{ once: true, amount: 0.5 }}
         >
-          I am a web developer & I hold a deep interest in turning ideas into
+          I am a full stack developer & I hold a deep interest in turning ideas into
           reality.
         </motion.p>
         <motion.div
@@ -103,7 +103,7 @@ function IntroCard() {
           viewport={{ once: true, amount: 0.5 }}
         >
           <Button asChild>
-            <Link href={"https://drive.google.com/file/d/1Wnym9xNttsyQMFXMCp71fZ0TT4x2G4Xa/view?usp=sharing"} target="_blank">
+            <Link href="https://kalpak.fyi/Kalpak_Goshikwar_FullStack.pdf" target="_blank" rel="noopener noreferrer">
               <FaDownload /> My Resume
             </Link>
           </Button>

@@ -2,6 +2,7 @@
 import About from "@/components/sections/about-section";
 import Blogs from "@/components/sections/blog-section";
 import Hero from "@/components/sections/hero-section";
+import Experience from "@/components/sections/experience-section";
 import Skills from "@/components/sections/skills";
 import Projects from "@/components/sections/project-section";
 import Background from "@/components/ui/background";
@@ -17,6 +18,7 @@ export default function Page() {
       <Background />
       <div className="max-w-7xl mx-auto space-y-8">
         <Hero />
+        <Experience />
         <Projects />
         <Skills />
         <Blogs />
