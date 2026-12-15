@@ -103,7 +103,7 @@ function IntroCard() {
           viewport={{ once: true, amount: 0.5 }}
         >
           <Button asChild>
-            <Link href="https://kalpak.fyi/Kalpak_Goshikwar_FullStack.pdf" target="_blank" rel="noopener noreferrer">
+            <Link href="https://kalpak.fyi/media/Kalpak_Goshikwar_FullStack.pdf" target="_blank" rel="noopener noreferrer">
               <FaDownload /> My Resume
             </Link>
           </Button>
