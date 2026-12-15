@@ -21,7 +21,7 @@
     "highlight.js": "^11.12.0",
     "keen-slider": "^6.8.6",
     "motion": "^12.12.2",
-    "next": "^15.1.8",
+    "next": "15.1.11",
     "nodemailer": "^6.9.14",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
