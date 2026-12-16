@@ -8,6 +8,7 @@ import Container from "@/components/ui/container";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { blurFadeIn } from "@/lib/variants";
+import { RESUME_PATH } from "@/lib/site";
 
 const socialLinks = [
   {
@@ -103,7 +104,7 @@ function IntroCard() {
           viewport={{ once: true, amount: 0.5 }}
         >
           <Button asChild>
-            <Link href="https://kalpak.fyi/media/Kalpak_Goshikwar_FullStack.pdf" target="_blank" rel="noopener noreferrer">
+            <Link href={RESUME_PATH} target="_blank" rel="noopener noreferrer">
               <FaDownload /> My Resume
             </Link>
           </Button>
