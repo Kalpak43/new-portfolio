@@ -28,6 +28,10 @@ const nextConfig = {
                 source: "/media/:path*",
                 destination: `${s3}/:path*`,
             },
+            {
+                source: "/resume/",
+                destination: `${s3}/Kalpak_Goshikwar_FullStack.pdf`,
+            },
         ];
     },
 };

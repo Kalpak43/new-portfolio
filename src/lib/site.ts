@@ -6,4 +6,4 @@
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://kalpak.fyi").replace(/\/+$/, "");
 
 /** The résumé, served from S3 through the /media rewrite. */
-export const RESUME_PATH = "/media/Kalpak_Goshikwar_FullStack.pdf";
+export const RESUME_PATH = "/resume";
